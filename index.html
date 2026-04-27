@@ -1,0 +1,1917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Innovation Personality Assessment — Chicago Booth</title>
+
+  <style>
+    /* =========================================================
+       CHICAGO BOOTH DESIGN TOKENS
+       Colors from official Booth style guide
+    ========================================================= */
+    :root {
+      --maroon:      #800000;   /* Booth primary — headlines, accents, buttons    */
+      --maroon-dk:   #600000;   /* Darker maroon for hover states                 */
+      --booth-gray:  #58595B;   /* Booth Gray — secondary backgrounds, text       */
+      --warm-gray:   #72635C;   /* Warm Gray 9 — supporting accents               */
+      --bg:          #F5F4F3;   /* Slightly warm off-white background             */
+      --white:       #FFFFFF;
+      --dark:        #1A1A1A;   /* Near-black for body text                       */
+      --mid:         #3D3D3D;   /* Dark gray for secondary text                   */
+      --light:       #6B6B6B;   /* Light gray for captions and labels             */
+      --border:      #D0CDCB;   /* Warm gray border                               */
+      --radius:      4px;       /* Booth uses tighter, more institutional corners */
+      --shadow-sm:   0 1px 4px rgba(0,0,0,0.08);
+      --shadow-md:   0 4px 18px rgba(0,0,0,0.10);
+      --shadow-lg:   0 10px 36px rgba(0,0,0,0.12);
+    }
+
+    /* =========================================================
+       RESET & BASE
+       Font: Arial as specified in Booth digital/desktop fallback
+    ========================================================= */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: var(--bg);
+      color: var(--dark);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    /* =========================================================
+       PROGRESS BAR — Booth Maroon header
+    ========================================================= */
+    #progress-bar-wrap {
+      background: var(--maroon);
+      padding: 0;
+      position: sticky;
+      top: 0;
+      z-index: 200;
+    }
+
+    /* Logo strip — white background so the Booth logo is fully visible */
+    .pb-logo-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 20px 10px;
+      background: var(--white);
+      border-bottom: 2px solid var(--maroon);
+    }
+    .pb-logo {
+      height: 30px;
+      width: auto;
+    }
+    .pb-assessment-label {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--maroon);
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+
+    /* Progress row */
+    .pb-progress-row {
+      padding: 8px 20px 10px;
+    }
+    .pb-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+    .pb-title {
+      font-size: 12px;
+      font-weight: bold;
+      color: rgba(255,255,255,0.75);
+      letter-spacing: 0.3px;
+    }
+    .pb-pct {
+      font-size: 12px;
+      font-weight: bold;
+      color: rgba(255,255,255,0.9);
+    }
+    .pb-track {
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+      height: 4px;
+      overflow: hidden;
+    }
+    .pb-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: rgba(255,255,255,0.85);
+      transition: width 0.45s cubic-bezier(0.4,0,0.2,1);
+    }
+    .pb-steps {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 7px;
+    }
+    .pb-step {
+      font-size: 9px;
+      font-weight: bold;
+      color: rgba(255,255,255,0.3);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+    }
+    .pb-step.active { color: rgba(255,255,255,0.95); }
+    .pb-step.done   { color: rgba(255,255,255,0.55); }
+
+    /* =========================================================
+       MAIN WRAPPER
+    ========================================================= */
+    .main-wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 32px 16px 100px;
+    }
+
+    /* =========================================================
+       SECTION CARDS
+    ========================================================= */
+    .section-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      padding: 44px 48px;
+      margin-bottom: 20px;
+      display: none;
+      border-top: 3px solid var(--maroon);
+      animation: fadeUp 0.3s ease forwards;
+    }
+    .section-card.active { display: block; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* =========================================================
+       INTRO / HERO
+    ========================================================= */
+    .intro-logo-block {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .intro-booth-logo {
+      height: 48px;
+      width: auto;
+    }
+    .intro-divider {
+      width: 40px;
+      height: 2px;
+      background: var(--maroon);
+      margin: 20px auto;
+    }
+    .intro-hero h1 {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--maroon);
+      line-height: 1.25;
+      margin-bottom: 14px;
+      text-align: center;
+    }
+    .intro-hero p {
+      font-size: 14.5px;
+      color: var(--mid);
+      line-height: 1.75;
+      max-width: 520px;
+      margin: 0 auto 10px;
+      text-align: center;
+    }
+    .intro-stats {
+      display: flex;
+      justify-content: center;
+      gap: 0;
+      margin: 28px 0 8px;
+      border: 1px solid var(--border);
+    }
+    .intro-stat {
+      flex: 1;
+      text-align: center;
+      padding: 18px 0;
+      border-right: 1px solid var(--border);
+    }
+    .intro-stat:last-child { border-right: none; }
+    .intro-stat-num {
+      font-size: 28px;
+      font-weight: bold;
+      color: var(--maroon);
+      line-height: 1;
+    }
+    .intro-stat-label {
+      font-size: 11px;
+      color: var(--light);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* =========================================================
+       SECTION HEADER
+    ========================================================= */
+    .sec-header {
+      margin-bottom: 32px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .sec-tag {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--maroon);
+      margin-bottom: 6px;
+    }
+    .sec-title {
+      font-size: 22px;
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 6px;
+    }
+    .sec-desc {
+      font-size: 14px;
+      color: var(--light);
+      line-height: 1.65;
+    }
+    .scale-note {
+      display: block;
+      background: #F9F7F5;
+      border-left: 3px solid var(--maroon);
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--mid);
+      margin-top: 14px;
+      line-height: 1.5;
+    }
+
+    /* =========================================================
+       ADMIN FORM
+    ========================================================= */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .form-grid.one-col { grid-template-columns: 1fr; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label {
+      font-size: 12px;
+      font-weight: bold;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .form-group input,
+    .form-group select {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 11px 13px;
+      font-size: 14px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: var(--dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .form-group input:focus,
+    .form-group select:focus {
+      border-color: var(--maroon);
+      box-shadow: 0 0 0 2px rgba(128,0,0,0.1);
+    }
+    .form-group input::placeholder { color: #C0BAB5; }
+
+    /* =========================================================
+       QUESTION BLOCKS
+    ========================================================= */
+    .q-block { margin-bottom: 34px; }
+    .q-block:last-child { margin-bottom: 0; }
+    .q-separator {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    .q-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .q-num {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--maroon);
+    }
+    .q-required {
+      font-size: 11px;
+      color: #C0392B;
+      font-weight: bold;
+    }
+    .q-text {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--dark);
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    /* =========================================================
+       ANSWER OPTIONS
+    ========================================================= */
+    .options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .opt-label {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px 15px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      background: #FDFCFB;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt-label:hover {
+      border-color: var(--warm-gray);
+      background: #F9F7F5;
+    }
+    .opt-label.selected {
+      border-color: var(--maroon);
+      background: #FDF8F8;
+      box-shadow: inset 3px 0 0 var(--maroon);
+    }
+    .opt-label input[type="radio"] { display: none; }
+
+    .opt-radio {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .opt-label.selected .opt-radio {
+      background: var(--maroon);
+      border-color: var(--maroon);
+    }
+    .opt-radio::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: white;
+      opacity: 0;
+      transition: opacity 0.15s;
+    }
+    .opt-label.selected .opt-radio::after { opacity: 1; }
+
+    .opt-body { flex: 1; }
+    .opt-score {
+      font-size: 10.5px;
+      font-weight: bold;
+      color: var(--light);
+      margin-bottom: 2px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .opt-label.selected .opt-score { color: var(--maroon); }
+    .opt-text {
+      font-size: 13.5px;
+      color: var(--mid);
+      line-height: 1.5;
+    }
+    .opt-label.selected .opt-text { color: var(--dark); }
+
+    /* =========================================================
+       VALIDATION MESSAGE
+    ========================================================= */
+    .val-msg {
+      display: none;
+      background: #FFF5F5;
+      border: 1px solid #E8B4B4;
+      border-left: 3px solid var(--maroon);
+      padding: 11px 15px;
+      font-size: 13px;
+      color: var(--maroon);
+      margin-top: 14px;
+    }
+
+    /* =========================================================
+       NAVIGATION BUTTONS
+    ========================================================= */
+    .btn-row {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      margin-top: 32px;
+      gap: 10px;
+    }
+    .btn {
+      padding: 12px 26px;
+      border-radius: var(--radius);
+      font-size: 14px;
+      font-weight: bold;
+      font-family: Arial, Helvetica, sans-serif;
+      cursor: pointer;
+      border: none;
+      transition: all 0.18s;
+      letter-spacing: 0.3px;
+      text-transform: uppercase;
+    }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* Back button — ghost style, sits left in the btn-row */
+    .btn-back {
+      background: transparent;
+      color: var(--booth-gray);
+      border: 1px solid var(--border);
+      margin-right: auto; /* pushes next/complete buttons to the right */
+    }
+    .btn-back:hover {
+      border-color: var(--booth-gray);
+      background: #F5F4F3;
+      color: var(--dark);
+    }
+
+    .btn-next {
+      background: var(--maroon);
+      color: white;
+      min-width: 200px;
+    }
+    .btn-next:hover:not(:disabled) {
+      background: var(--maroon-dk);
+      box-shadow: 0 3px 12px rgba(128,0,0,0.3);
+    }
+    .btn-complete {
+      background: var(--maroon);
+      color: white;
+      padding: 13px 36px;
+      font-size: 14px;
+      min-width: 220px;
+    }
+    .btn-complete:hover:not(:disabled) {
+      background: var(--maroon-dk);
+      box-shadow: 0 4px 16px rgba(128,0,0,0.35);
+    }
+    .btn-start {
+      background: var(--maroon);
+      color: white;
+      padding: 13px 40px;
+      font-size: 14px;
+    }
+    .btn-start:hover {
+      background: var(--maroon-dk);
+      box-shadow: var(--shadow-md);
+    }
+
+    /* =========================================================
+       LOADING SCREEN
+    ========================================================= */
+    #loading-screen {
+      display: none;
+      text-align: center;
+      padding: 80px 40px;
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-md);
+      border-top: 3px solid var(--maroon);
+    }
+    .loader-bar-wrap {
+      width: 220px;
+      height: 3px;
+      background: var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      margin: 0 auto 30px;
+    }
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--maroon);
+      border-radius: 2px;
+      animation: loadBar 2s ease forwards;
+    }
+    @keyframes loadBar {
+      0%   { width: 0%; }
+      60%  { width: 75%; }
+      90%  { width: 88%; }
+      100% { width: 88%; }
+    }
+    .loading-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: var(--maroon);
+      margin-bottom: 10px;
+    }
+    .loading-sub {
+      font-size: 14px;
+      color: var(--light);
+      line-height: 1.65;
+      max-width: 380px;
+      margin: 0 auto;
+    }
+
+    /* =========================================================
+       RESULTS SECTION
+    ========================================================= */
+    #results-section { display: none; }
+
+    /* Results Hero — Booth Maroon */
+    .results-hero {
+      background: var(--maroon);
+      border-radius: var(--radius);
+      padding: 48px 48px 40px;
+      color: white;
+      text-align: center;
+      margin-bottom: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+    .results-hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: rgba(255,255,255,0.3);
+    }
+    .results-hero-logo {
+      height: 28px;
+      width: auto;
+      opacity: 0.7;
+      margin-bottom: 22px;
+      filter: brightness(0) invert(1);
+    }
+    .results-user-name {
+      font-size: 11px;
+      font-weight: bold;
+      opacity: 0.6;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+    }
+    .results-archetype-label {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      opacity: 0.55;
+      margin-bottom: 8px;
+    }
+    .results-archetype {
+      font-size: 42px;
+      font-weight: bold;
+      line-height: 1.1;
+      margin-bottom: 8px;
+      letter-spacing: -0.5px;
+    }
+    .results-nickname {
+      font-size: 20px;
+      font-weight: normal;
+      font-style: italic;
+      opacity: 0.75;
+      margin-bottom: 28px;
+    }
+    .results-score-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .results-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.25);
+      padding: 8px 22px;
+      font-size: 13px;
+    }
+    .results-badge strong {
+      font-size: 20px;
+      font-weight: bold;
+      color: #FFD4D4;
+    }
+
+    /* Score Bars Card */
+    .score-bars-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 30px 40px;
+      margin-bottom: 18px;
+      border-top: 3px solid var(--booth-gray);
+    }
+    .score-bars-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 24px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .score-bar-row { margin-bottom: 20px; }
+    .score-bar-row:last-child { margin-bottom: 0; }
+    .score-bar-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+    .score-bar-label {
+      font-size: 12.5px;
+      font-weight: bold;
+      color: var(--dark);
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .score-bar-val {
+      font-size: 12.5px;
+      font-weight: bold;
+      color: var(--maroon);
+    }
+    .score-bar-track {
+      background: #EDEBE8;
+      height: 8px;
+      overflow: hidden;
+    }
+    .score-bar-fill {
+      height: 100%;
+      width: 0;
+      transition: width 1.1s cubic-bezier(0.4,0,0.2,1);
+    }
+    .fill-maroon  { background: var(--maroon); }
+    .fill-gray    { background: var(--booth-gray); }
+    .fill-warm    { background: var(--warm-gray); }
+
+    /* Narrative Cards */
+    .narrative-card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+      padding: 28px 40px;
+      margin-bottom: 16px;
+      border-left: 4px solid transparent;
+    }
+    .nc-workstyle  { border-left-color: var(--maroon); }
+    .nc-draining   { border-left-color: var(--booth-gray); }
+    .nc-awareness  { border-left-color: var(--warm-gray); }
+    .nc-growth     { border-left-color: #2E7D32; }
+
+    .nar-label {
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--light);
+      margin-bottom: 5px;
+    }
+    .nar-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--dark);
+      margin-bottom: 12px;
+    }
+    .nar-text {
+      font-size: 14px;
+      color: var(--mid);
+      line-height: 1.85;
+    }
+
+    /* PDF Row */
+    .pdf-row {
+      display: flex;
+      justify-content: center;
+      margin-top: 28px;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn-pdf {
+      background: var(--maroon);
+      color: white;
+      padding: 13px 32px;
+      font-size: 14px;
+    }
+    .btn-pdf:hover {
+      background: var(--maroon-dk);
+      box-shadow: 0 3px 12px rgba(128,0,0,0.3);
+    }
+    .btn-retake {
+      background: transparent;
+      color: var(--mid);
+      border: 1px solid var(--border);
+      padding: 13px 24px;
+    }
+    .btn-retake:hover {
+      border-color: var(--booth-gray);
+      background: #F5F4F3;
+    }
+
+    /* =========================================================
+       REVIEW SCREEN
+    ========================================================= */
+    .review-section-block {
+      margin-bottom: 26px;
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--border);
+    }
+    .review-section-block:last-of-type { border-bottom: none; }
+    .review-sec-title {
+      font-size: 11px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--maroon);
+      margin-bottom: 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .review-admin-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px 24px;
+    }
+    .review-admin-item { display: flex; flex-direction: column; gap: 2px; }
+    .review-admin-label {
+      font-size: 10px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--light);
+    }
+    .review-admin-val {
+      font-size: 14px;
+      color: var(--dark);
+    }
+    .review-q-row {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      gap: 0 12px;
+      align-items: start;
+      padding: 10px 0;
+      border-bottom: 1px solid #EDEBE8;
+    }
+    .review-q-row:last-child { border-bottom: none; }
+    .review-q-num {
+      font-size: 11px;
+      font-weight: bold;
+      color: var(--light);
+      padding-top: 2px;
+      text-align: right;
+    }
+    .review-q-text {
+      font-size: 13px;
+      color: var(--mid);
+      line-height: 1.45;
+    }
+    .review-q-answer {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .review-score-pill {
+      display: inline-block;
+      background: var(--maroon);
+      color: white;
+      font-size: 11px;
+      font-weight: bold;
+      padding: 3px 10px;
+      border-radius: 2px;
+      margin-bottom: 3px;
+    }
+    .review-score-label {
+      display: block;
+      font-size: 10px;
+      color: var(--light);
+      text-align: right;
+    }
+    .review-note {
+      background: #F9F7F5;
+      border-left: 3px solid var(--maroon);
+      padding: 12px 16px;
+      font-size: 13px;
+      color: var(--mid);
+      margin-bottom: 20px;
+    }
+
+    /* =========================================================
+       PRINT / PDF
+    ========================================================= */
+    @media print {
+      #progress-bar-wrap, .pdf-row, #loading-screen, #sec-review { display: none !important; }
+      .section-card { display: none !important; }
+      #results-section { display: block !important; }
+      body { background: white; }
+      .main-wrap { padding: 0; max-width: 100%; }
+      .results-hero {
+        background: var(--maroon) !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .score-bar-fill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .narrative-card { box-shadow: none; border: 1px solid var(--border); break-inside: avoid; border-left: 4px solid var(--maroon); }
+      .score-bars-card { box-shadow: none; border: 1px solid var(--border); break-inside: avoid; }
+    }
+
+    /* =========================================================
+       MOBILE
+    ========================================================= */
+    @media (max-width: 580px) {
+      .section-card { padding: 24px 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .results-hero { padding: 28px 20px; }
+      .results-archetype { font-size: 30px; }
+      .score-bars-card, .narrative-card { padding: 22px 20px; }
+      .pb-steps { display: none; }
+      .pb-logo-strip { padding: 8px 14px 6px; }
+      .pb-logo { height: 22px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ============================================================
+     PROGRESS BAR
+============================================================ -->
+<div id="progress-bar-wrap">
+  <!-- Logo strip -->
+  <div class="pb-logo-strip">
+    <img
+      src="https://images.squarespace-cdn.com/content/v1/68ff9bf138d63d51324c9b28/9ae04eaf-a113-48fb-8fb5-ff2dfff1a69d/uchicago-booth-logo.png?format=2500w"
+      alt="Chicago Booth"
+      class="pb-logo"
+    />
+    <span class="pb-assessment-label">Innovation Personality Assessment</span>
+  </div>
+  <!-- Progress row -->
+  <div class="pb-progress-row">
+    <div class="pb-top">
+      <span class="pb-title">Assessment Progress</span>
+      <span class="pb-pct" id="pb-pct">0%</span>
+    </div>
+    <div class="pb-track">
+      <div class="pb-fill" id="pb-fill" style="width:0%"></div>
+    </div>
+    <div class="pb-steps">
+      <span class="pb-step" id="ps-0">About You</span>
+      <span class="pb-step" id="ps-1">Mindset</span>
+      <span class="pb-step" id="ps-2">Discovery</span>
+      <span class="pb-step" id="ps-3">De-Risking</span>
+      <span class="pb-step" id="ps-4">Navigation</span>
+      <span class="pb-step" id="ps-5">Leadership</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     MAIN CONTENT
+============================================================ -->
+<div class="main-wrap">
+
+  <!-- ── SECTION 0: INTRO ──────────────────────────────────── -->
+  <div class="section-card active" id="sec-intro">
+    <div class="intro-logo-block">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/68ff9bf138d63d51324c9b28/9ae04eaf-a113-48fb-8fb5-ff2dfff1a69d/uchicago-booth-logo.png?format=2500w"
+        alt="Chicago Booth"
+        class="intro-booth-logo"
+      />
+    </div>
+    <div class="intro-divider"></div>
+    <div class="intro-hero">
+      <h1>Innovation Personality Assessment</h1>
+      <p>Discover how you naturally show up as an innovator — your strengths, your working style, and your highest-leverage opportunities for growth.</p>
+      <p>This 24-question assessment takes about 8–10 minutes. Answer honestly. There are no right or wrong answers.</p>
+      <div class="intro-stats">
+        <div class="intro-stat">
+          <div class="intro-stat-num">24</div>
+          <div class="intro-stat-label">Questions</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">5</div>
+          <div class="intro-stat-label">Dimensions</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">7</div>
+          <div class="intro-stat-label">Archetypes</div>
+        </div>
+        <div class="intro-stat">
+          <div class="intro-stat-num">8–10</div>
+          <div class="intro-stat-label">Minutes</div>
+        </div>
+      </div>
+    </div>
+    <div class="btn-row" style="justify-content:center; margin-top:32px;">
+      <button class="btn btn-start" onclick="goToSection(1)">Begin Assessment →</button>
+    </div>
+  </div>
+
+  <!-- ── SECTION 1: ADMIN ──────────────────────────────────── -->
+  <div class="section-card" id="sec-admin">
+    <div class="sec-header">
+      <div class="sec-tag">About You</div>
+      <div class="sec-title">Let's start with a few basics</div>
+      <p class="sec-desc">This information personalizes your report. All fields are required.</p>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-name">Full Name</label>
+        <input type="text" id="f-name" placeholder="e.g. Alex Johnson" />
+      </div>
+      <div class="form-group">
+        <label for="f-email">Email Address</label>
+        <input type="email" id="f-email" placeholder="you@example.com" />
+      </div>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="f-industry">Industry</label>
+        <input type="text" id="f-industry" placeholder="e.g. Healthcare, Technology, Finance" />
+      </div>
+      <div class="form-group">
+        <label for="f-role">Current Role</label>
+        <input type="text" id="f-role" placeholder="e.g. Product Manager, Consultant" />
+      </div>
+    </div>
+    <div class="form-grid one-col">
+      <div class="form-group">
+        <label for="f-seniority">Seniority Level</label>
+        <select id="f-seniority">
+          <option value="">— Select your level —</option>
+          <option>Individual Contributor</option>
+          <option>Manager / Team Lead</option>
+          <option>Director / Senior Manager</option>
+          <option>VP / Executive</option>
+          <option>C-Suite / President / Partner</option>
+          <option>Founder / Owner</option>
+          <option>Student / Early Career</option>
+        </select>
+      </div>
+    </div>
+    <div class="val-msg" id="val-admin">Please fill in all fields before continuing.</div>
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goToSection(0)">← Back</button>
+      <button class="btn btn-next" onclick="nextSection(2)">Next: Innovation Mindset →</button>
+    </div>
+  </div>
+
+  <!-- ── SECTIONS 2–6: QUESTIONS (built by JS) ─────────────── -->
+  <div class="section-card" id="sec-q-0"></div><!-- Mindset     -->
+  <div class="section-card" id="sec-q-1"></div><!-- Discovery   -->
+  <div class="section-card" id="sec-q-2"></div><!-- De-Risking  -->
+  <div class="section-card" id="sec-q-3"></div><!-- Org Nav     -->
+  <div class="section-card" id="sec-q-4"></div><!-- Leadership  -->
+
+  <!-- ── REVIEW SCREEN ───────────────────────────────────── -->
+  <div class="section-card" id="sec-review">
+    <div class="sec-header">
+      <div class="sec-tag">Almost Done</div>
+      <div class="sec-title">Review Your Answers</div>
+      <p class="sec-desc">Look everything over before submitting. Use the Back button to return to any section and change answers.</p>
+    </div>
+    <div class="review-note">
+      Your answers are saved as you go. Clicking any section's Back button will return you here when you're done editing.
+    </div>
+    <div id="review-body">
+      <!-- Built by buildReviewScreen() -->
+    </div>
+    <div class="btn-row" style="margin-top:28px;">
+      <button class="btn btn-back" onclick="goToSection(6)">← Back to Leadership</button>
+      <button class="btn btn-complete" onclick="submitAssessment()">Submit Assessment ✓</button>
+    </div>
+  </div>
+
+  <!-- ── LOADING ──────────────────────────────────────────── -->
+  <div id="loading-screen">
+    <div class="loader-bar-wrap"><div class="loader-bar"></div></div>
+    <div class="loading-title">Building Your Innovation Profile…</div>
+    <div class="loading-sub">Analyzing your responses across five dimensions and generating your personalized report.</div>
+  </div>
+
+  <!-- ── RESULTS ──────────────────────────────────────────── -->
+  <div id="results-section">
+
+    <div class="results-hero">
+      <img
+        src="https://images.squarespace-cdn.com/content/v1/68ff9bf138d63d51324c9b28/9ae04eaf-a113-48fb-8fb5-ff2dfff1a69d/uchicago-booth-logo.png?format=2500w"
+        alt="Chicago Booth"
+        class="results-hero-logo"
+      />
+      <div class="results-user-name" id="r-name"></div>
+      <div class="results-archetype-label">Your Innovation Archetype</div>
+      <div class="results-archetype" id="r-archetype"></div>
+      <div class="results-nickname" id="r-nickname-line"></div>
+      <div class="results-score-row">
+        <div class="results-badge">
+          Overall Score <strong id="r-total"></strong><span style="opacity:0.5;font-size:13px;">&nbsp;/ 120</span>
+        </div>
+        <div class="results-badge" id="r-leadership-badge"></div>
+      </div>
+    </div>
+
+    <!-- Score Bars -->
+    <div class="score-bars-card">
+      <div class="score-bars-title">Score by Dimension</div>
+      <div class="score-bar-row">
+        <div class="score-bar-top">
+          <span class="score-bar-label">Innovation Mindset</span>
+          <span class="score-bar-val" id="sv-mindset"></span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill fill-maroon" id="sb-mindset"></div></div>
+      </div>
+      <div class="score-bar-row">
+        <div class="score-bar-top">
+          <span class="score-bar-label">Discovery &amp; Opportunity Identification</span>
+          <span class="score-bar-val" id="sv-discovery"></span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill fill-maroon" id="sb-discovery"></div></div>
+      </div>
+      <div class="score-bar-row">
+        <div class="score-bar-top">
+          <span class="score-bar-label">De-Risking &amp; Concept Development</span>
+          <span class="score-bar-val" id="sv-derisking"></span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill fill-gray" id="sb-derisking"></div></div>
+      </div>
+      <div class="score-bar-row">
+        <div class="score-bar-top">
+          <span class="score-bar-label">Organizational Navigation</span>
+          <span class="score-bar-val" id="sv-org"></span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill fill-gray" id="sb-org"></div></div>
+      </div>
+      <div class="score-bar-row">
+        <div class="score-bar-top">
+          <span class="score-bar-label">Leadership Multiplier</span>
+          <span class="score-bar-val" id="sv-leadership"></span>
+        </div>
+        <div class="score-bar-track"><div class="score-bar-fill fill-warm" id="sb-leadership"></div></div>
+      </div>
+    </div>
+
+    <!-- Narrative -->
+    <div class="narrative-card nc-workstyle">
+      <div class="nar-label">How You Work Best</div>
+      <div class="nar-title">You prefer to work this way</div>
+      <div class="nar-text" id="nar-workstyle"></div>
+    </div>
+    <div class="narrative-card nc-draining">
+      <div class="nar-label">Energy Awareness</div>
+      <div class="nar-title">You may find these things draining</div>
+      <div class="nar-text" id="nar-draining"></div>
+    </div>
+    <div class="narrative-card nc-awareness">
+      <div class="nar-label">Self-Awareness</div>
+      <div class="nar-title">Where your strengths shine — and where they may land differently</div>
+      <div class="nar-text" id="nar-awareness"></div>
+    </div>
+    <div class="narrative-card nc-growth">
+      <div class="nar-label">Growth Edge</div>
+      <div class="nar-title">Your highest-leverage growth areas</div>
+      <div class="nar-text" id="nar-growth"></div>
+    </div>
+
+    <div class="narrative-card nc-lifecycle">
+      <div class="nar-label">Innovation Value Chain</div>
+      <div class="nar-title">Where you contribute most in the innovation life cycle</div>
+      <div class="nar-text" id="nar-lifecycle"></div>
+    </div>
+
+    <div class="narrative-card nc-team">
+      <div class="nar-label">Team Contribution</div>
+      <div class="nar-title">How you show up as a strong team contributor</div>
+      <div class="nar-text" id="nar-team"></div>
+    </div>
+
+    <div class="narrative-card nc-support">
+      <div class="nar-label">Where You Need the Team</div>
+      <div class="nar-title">Where to lean on teammates for support</div>
+      <div class="nar-text" id="nar-support"></div>
+    </div>
+
+    <div class="pdf-row">
+      <button class="btn btn-pdf" onclick="downloadPDF()">⬇ Download PDF Report</button>
+      <button class="btn btn-retake" onclick="retakeAssessment()">Start Over</button>
+    </div>
+
+  </div><!-- /results-section -->
+
+</div><!-- /main-wrap -->
+
+
+<!-- ============================================================
+     JAVASCRIPT — FULL ENGINE
+============================================================ -->
+<script>
+
+/* ============================================================
+   CONFIGURATION
+   Replace the URL below with your Google Apps Script Web App URL.
+   It looks like: https://script.google.com/macros/s/AKfycb.../exec
+   Both Booth and Clarity versions use the SAME URL.
+============================================================ */
+const BACKEND_URL = 'https://script.google.com/macros/s/AKfycbwe0oKqTyvpPZ3GYc2wLDvKyS0WccDrsKcbGUo2WLrWqLF4Khf_WuIkLXQBRN2IZuk-/exec';
+
+/* ============================================================
+   ALL 24 QUESTIONS
+============================================================ */
+const SECTIONS = [
+  {
+    id: 'mindset',
+    title: 'Innovation Mindset',
+    tag: 'Section 1 of 5  ·  Questions 1–5',
+    desc: 'These questions explore how you naturally approach new ideas, novelty, and inquiry.',
+    nextLabel: 'Next: Discovery & Opportunity →',
+    questions: [
+      {
+        text: 'I observe how customers, colleagues, or markets behave to uncover new opportunities.',
+        options: ['I rarely do this and find it draining.','I occasionally notice patterns but do not actively look for them.','I pay attention when it becomes relevant to my work.','I enjoy spotting patterns and often bring them up in discussions.','I actively seek these insights and others ask me what I\'m noticing.']
+      },
+      {
+        text: 'I challenge assumptions about how things are currently done.',
+        options: ['I prefer not to question existing practices.','I question things privately but rarely raise them.','I ask questions when appropriate.','I enjoy challenging assumptions constructively.','I actively surface hidden assumptions and spark new thinking.']
+      },
+      {
+        text: 'I connect ideas from different fields or industries.',
+        options: ['I rarely think across domains.','I occasionally notice similarities across fields.','I do this when prompted or when solving a problem.','I enjoy combining ideas from different domains.','I am known for connecting unexpected ideas into new concepts.']
+      },
+      {
+        text: 'I seek input from people outside my immediate team or expertise.',
+        options: ['I avoid reaching outside my immediate group.','I do this occasionally when required.','I recognize its value and participate when needed.','I enjoy learning from diverse perspectives.','I actively build networks to gather new perspectives.']
+      },
+      {
+        text: 'I prefer testing ideas quickly rather than debating them endlessly.',
+        options: ['I prefer discussion over experimentation.','I may support testing but don\'t initiate it.','I am open to experiments when proposed.','I enjoy suggesting small tests to explore ideas.','I actively design experiments to test ideas quickly.']
+      }
+    ]
+  },
+  {
+    id: 'discovery',
+    title: 'Discovery & Opportunity Identification',
+    tag: 'Section 2 of 5  ·  Questions 6–10',
+    desc: 'These questions explore how you identify problems, spot opportunities, and make sense of information.',
+    nextLabel: 'Next: De-Risking & Concept Development →',
+    questions: [
+      {
+        text: 'I talk with customers, users, or frontline employees to uncover unmet needs.',
+        options: ['I avoid these conversations when possible.','I participate occasionally but it feels uncomfortable.','I recognize their importance and participate when asked.','I enjoy engaging users to understand their needs.','I actively seek out users to discover hidden problems.']
+      },
+      {
+        text: 'I reframe vague problems into clearer opportunity statements.',
+        options: ['I find vague problems frustrating and avoid them.','I wait for others to define the problem.','I try to clarify problems when required.','I enjoy shaping problems into clearer opportunities.','I naturally help teams define the real opportunity.']
+      },
+      {
+        text: 'I identify the key assumptions behind new ideas.',
+        options: ['I rarely think about assumptions.','I occasionally recognize them after discussion.','I consider assumptions when evaluating ideas.','I enjoy identifying critical assumptions early.','I instinctively map the assumptions that must be tested.']
+      },
+      {
+        text: 'I analyze conflicting information to identify what matters most.',
+        options: ['I find conflicting information overwhelming.','I prefer others interpret the data.','I can work through it when necessary.','I enjoy making sense of ambiguous information.','I thrive on turning messy information into clear insights.']
+      },
+      {
+        text: 'I notice emerging trends or technologies before others around me.',
+        options: ['I rarely track new trends.','I notice trends but do not pursue them.','I follow trends when relevant to my work.','I enjoy exploring emerging developments.','I actively track trends and share insights with others.']
+      }
+    ]
+  },
+  {
+    id: 'derisking',
+    title: 'De-Risking & Concept Development',
+    tag: 'Section 3 of 5  ·  Questions 11–15',
+    desc: 'These questions explore how you develop, test, and refine new ideas.',
+    nextLabel: 'Next: Organizational Navigation →',
+    questions: [
+      {
+        text: 'I design small experiments to test whether ideas will work.',
+        options: ['I avoid experiments and prefer certainty.','I support experiments but don\'t lead them.','I participate when experiments are proposed.','I enjoy helping design experiments.','I actively create experiments to reduce uncertainty.']
+      },
+      {
+        text: 'I build simple prototypes, pilots, or mockups to explore ideas.',
+        options: ['I avoid building rough versions of ideas.','I may help others prototype but rarely initiate it.','I will prototype when it\'s required.','I enjoy turning ideas into early prototypes.','I frequently prototype ideas to learn quickly.']
+      },
+      {
+        text: 'I treat failed experiments as valuable learning.',
+        options: ['Failure discourages me from continuing.','I tolerate failure but try to avoid it.','I accept failure when it is part of the process.','I view failures as useful feedback.','I actively seek learning through experimentation.']
+      },
+      {
+        text: 'I refine ideas repeatedly based on feedback and new evidence.',
+        options: ['I prefer finishing an idea once and moving on.','I make small adjustments reluctantly.','I iterate when necessary.','I enjoy improving ideas through feedback.','I thrive on continuous iteration and improvement.']
+      },
+      {
+        text: 'I turn early ideas into structured proposals others can evaluate.',
+        options: ['I avoid formalizing early ideas.','I share ideas informally but not structurally.','I structure ideas when required.','I enjoy turning ideas into credible proposals.','I am known for shaping rough ideas into compelling concepts.']
+      }
+    ]
+  },
+  {
+    id: 'org',
+    title: 'Organizational Navigation',
+    tag: 'Section 4 of 5  ·  Questions 16–20',
+    desc: 'These questions explore how you work with others and move ideas through real organizations.',
+    nextLabel: 'Next: Leadership →',
+    questions: [
+      {
+        text: 'I bring together people with different expertise to develop ideas.',
+        options: ['I prefer working alone.','I contribute expertise but avoid coordination.','I collaborate when required.','I enjoy coordinating collaboration across roles.','I actively build diverse teams to develop ideas.']
+      },
+      {
+        text: 'I engage senior stakeholders early when exploring new ideas.',
+        options: ['I avoid interacting with senior leaders.','I wait until ideas are fully developed.','I involve leaders when necessary.','I enjoy discussing ideas with decision-makers.','I actively engage senior leaders to shape ideas early.']
+      },
+      {
+        text: 'I adapt ideas so they fit real organizational constraints.',
+        options: ['I prefer ideal ideas regardless of feasibility.','I struggle to adapt ideas to reality.','I balance ambition and practicality when needed.','I enjoy making ideas workable within constraints.','I excel at shaping ideas that organizations can actually execute.']
+      },
+      {
+        text: 'I involve market-facing experts (sales, marketing, customer teams) when developing new ideas.',
+        options: ['I rarely involve market experts.','I include them late in development.','I involve them when needed.','I enjoy incorporating market insight into ideas.','I proactively integrate market expertise from the start.']
+      },
+      {
+        text: 'I help transition new ideas into operational teams that will scale them.',
+        options: ['I lose interest once ideas are developed.','I prefer others handle implementation.','I assist with transitions when required.','I enjoy helping teams operationalize ideas.','I actively ensure innovations move into execution.']
+      }
+    ]
+  },
+  {
+    id: 'leadership',
+    title: 'Leadership',
+    tag: 'Section 5 of 5  ·  Questions 21–24',
+    desc: 'These questions measure how effectively you translate your innovation capability into organizational impact.',
+    isLast: true,
+    questions: [
+      {
+        text: 'I influence others to support new ideas or initiatives.',
+        options: ['I avoid persuading others.','I occasionally advocate ideas but hesitantly.','I support ideas when asked to present them.','I enjoy motivating others around new opportunities.','I actively inspire others to pursue new initiatives.']
+      },
+      {
+        text: 'I take leadership roles when teams pursue new ideas.',
+        options: ['I prefer staying in a supporting role.','I contribute expertise but avoid leadership.','I lead when assigned responsibility.','I enjoy organizing teams around new initiatives.','I naturally step forward to lead innovation efforts.']
+      },
+      {
+        text: 'I communicate new ideas clearly to different audiences.',
+        options: ['I struggle to explain ideas clearly.','I can explain ideas in small conversations.','I communicate ideas adequately when required.','I enjoy presenting ideas to stakeholders.','I excel at translating complex ideas for diverse audiences.']
+      },
+      {
+        text: 'I use my position or credibility to secure resources for innovation.',
+        options: ['I have little authority or influence to secure resources.','I rely on others to obtain support.','I occasionally secure small resources.','I actively advocate for resources and support.','I consistently mobilize resources to advance innovation.']
+      }
+    ]
+  }
+];
+
+/* ============================================================
+   STATE
+============================================================ */
+let currentSection = 0;
+let answers = new Array(24).fill(null);
+let adminData = {};
+
+/* ============================================================
+   BUILD QUESTION SECTIONS
+============================================================ */
+function buildQuestionSections() {
+  let globalQNum = 0;
+  SECTIONS.forEach((sec, sIdx) => {
+    const container = document.getElementById('sec-q-' + sIdx);
+    let html = `
+      <div class="sec-header">
+        <div class="sec-tag">${sec.tag}</div>
+        <div class="sec-title">${sec.title}</div>
+        <p class="sec-desc">${sec.desc}</p>
+        <span class="scale-note">
+          <strong>Rate each statement honestly:</strong>&nbsp; 1 = Drains my energy / I avoid it &nbsp;·&nbsp; 5 = Energizing / I actively seek it out
+        </span>
+      </div>`;
+
+    sec.questions.forEach((q, qIdx) => {
+      const ansIdx = globalQNum;
+      const displayNum = globalQNum + 1;
+      if (qIdx > 0) html += `<hr class="q-separator">`;
+      html += `
+        <div class="q-block">
+          <div class="q-meta">
+            <span class="q-num">Question ${displayNum}</span>
+            <span class="q-required" id="qreq-${ansIdx}" style="display:none">← Required</span>
+          </div>
+          <div class="q-text">${q.text}</div>
+          <div class="options-list" id="opts-${ansIdx}">`;
+      q.options.forEach((optText, optIdx) => {
+        const score = optIdx + 1;
+        html += `
+            <label class="opt-label" id="opt-${ansIdx}-${optIdx}" onclick="selectOption(${ansIdx},${optIdx})">
+              <input type="radio" name="q${ansIdx}" value="${score}" />
+              <div class="opt-radio"></div>
+              <div class="opt-body">
+                <div class="opt-score">${score} — ${scoreLabel(score)}</div>
+                <div class="opt-text">${optText}</div>
+              </div>
+            </label>`;
+      });
+      html += `</div></div>`;
+      globalQNum++;
+    });
+
+    if (sec.isLast) {
+      // Leadership → goes to Review screen (section 7), not direct submit
+      html += `
+        <div class="val-msg" id="val-q-${sIdx}">Please answer all questions before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-back" onclick="goToSection(${sIdx + 1})">← Back</button>
+          <button class="btn btn-complete" onclick="nextSection(7)">Review My Answers →</button>
+        </div>`;
+    } else {
+      html += `
+        <div class="val-msg" id="val-q-${sIdx}">Please answer all questions in this section before continuing.</div>
+        <div class="btn-row">
+          <button class="btn btn-back" onclick="goToSection(${sIdx + 1})">← Back</button>
+          <button class="btn btn-next" onclick="nextSection(${sIdx + 3})">${sec.nextLabel}</button>
+        </div>`;
+    }
+
+    container.innerHTML = html;
+  });
+}
+
+function scoreLabel(s) {
+  return ['Draining','Occasional','When Needed','Enjoy It','Energizing'][s - 1];
+}
+
+/* ============================================================
+   OPTION SELECTION
+============================================================ */
+function selectOption(ansIdx, optIdx) {
+  for (let i = 0; i < 5; i++) {
+    const el = document.getElementById(`opt-${ansIdx}-${i}`);
+    if (el) el.classList.remove('selected');
+  }
+  const chosen = document.getElementById(`opt-${ansIdx}-${optIdx}`);
+  if (chosen) chosen.classList.add('selected');
+  answers[ansIdx] = optIdx + 1;
+  const req = document.getElementById(`qreq-${ansIdx}`);
+  if (req) req.style.display = 'none';
+}
+
+/* ============================================================
+   NAVIGATION
+   Section map: 0=intro, 1=admin, 2=mindset, 3=discovery,
+                4=derisking, 5=org, 6=leadership, 7=review
+============================================================ */
+const SECTION_IDS  = ['sec-intro','sec-admin','sec-q-0','sec-q-1','sec-q-2','sec-q-3','sec-q-4','sec-review'];
+const PROGRESS_PCT = [0, 5, 20, 36, 52, 68, 84, 92];
+const STEP_LABELS  = ['ps-0','ps-1','ps-2','ps-3','ps-4','ps-5'];
+
+function goToSection(n) {
+  SECTION_IDS.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('active');
+  });
+  document.getElementById('loading-screen').style.display = 'none';
+  document.getElementById('results-section').style.display = 'none';
+  const target = document.getElementById(SECTION_IDS[n]);
+  if (target) {
+    target.classList.add('active');
+    window.scrollTo({top: 0, behavior: 'smooth'});
+  }
+  // If navigating to review screen, rebuild it with current answers
+  if (n === 7) buildReviewScreen();
+  currentSection = n;
+  updateProgressBar(n);
+}
+
+function updateProgressBar(n) {
+  const pct = PROGRESS_PCT[n] || 0;
+  document.getElementById('pb-fill').style.width = pct + '%';
+  document.getElementById('pb-pct').textContent = pct + '%';
+  // stepMap: which step label is "active" for each section index
+  // review screen (7) shows all steps as done
+  const stepMap = [0,0,1,2,3,4,5,5];
+  STEP_LABELS.forEach((id, i) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.classList.remove('active','done');
+    const stepForSection = stepMap[n];
+    if (n === 7) { el.classList.add('done'); return; } // review = all done
+    if (i < stepForSection) el.classList.add('done');
+    else if (i === stepForSection) el.classList.add('active');
+  });
+}
+
+function nextSection(targetSection) {
+  if (currentSection === 1) {
+    if (!validateAdmin()) return;
+  }
+  if (currentSection >= 2 && currentSection <= 6) {
+    const qSecIdx = currentSection - 2;
+    if (!validateQuestions(qSecIdx)) return;
+  }
+  goToSection(targetSection);
+}
+
+/* ============================================================
+   VALIDATION
+============================================================ */
+function validateAdmin() {
+  const name = document.getElementById('f-name').value.trim();
+  const email= document.getElementById('f-email').value.trim();
+  const ind  = document.getElementById('f-industry').value.trim();
+  const role = document.getElementById('f-role').value.trim();
+  const sen  = document.getElementById('f-seniority').value;
+  const msg  = document.getElementById('val-admin');
+
+  if (!name || !email || !ind || !role || !sen) {
+    msg.style.display = 'block';
+    return false;
+  }
+  if (!email.includes('@')) {
+    msg.textContent = 'Please enter a valid email address.';
+    msg.style.display = 'block';
+    return false;
+  }
+  msg.style.display = 'none';
+  adminData = { name, email, industry: ind, role, seniority: sen, source: 'Booth' };
+  return true;
+}
+
+function validateQuestions(secIdx) {
+  const sec = SECTIONS[secIdx];
+  let startQ = 0;
+  for (let i = 0; i < secIdx; i++) startQ += SECTIONS[i].questions.length;
+  const endQ = startQ + sec.questions.length;
+  let allAnswered = true;
+  for (let i = startQ; i < endQ; i++) {
+    if (answers[i] === null) {
+      allAnswered = false;
+      const req = document.getElementById(`qreq-${i}`);
+      if (req) req.style.display = 'inline';
+    }
+  }
+  const msg = document.getElementById(`val-q-${secIdx}`);
+  if (!allAnswered) {
+    msg.style.display = 'block';
+    for (let i = startQ; i < endQ; i++) {
+      if (answers[i] === null) {
+        const el = document.getElementById(`opts-${i}`);
+        if (el) el.scrollIntoView({behavior:'smooth', block:'center'});
+        break;
+      }
+    }
+    return false;
+  }
+  msg.style.display = 'none';
+  return true;
+}
+
+/* ============================================================
+   BUILD REVIEW SCREEN
+   Called every time goToSection(7) is triggered so it always
+   reflects the latest answers (in case user went back and edited)
+============================================================ */
+function buildReviewScreen() {
+  const container = document.getElementById('review-body');
+  const SL = ['Draining','Occasional','When Needed','Enjoy It','Energizing'];
+  let html = '';
+
+  // Admin block
+  html += `<div class="review-section-block">
+    <div class="review-sec-title">About You</div>
+    <div class="review-admin-grid">
+      <div class="review-admin-item"><span class="review-admin-label">Name</span><span class="review-admin-val">${adminData.name || '—'}</span></div>
+      <div class="review-admin-item"><span class="review-admin-label">Email</span><span class="review-admin-val">${adminData.email || '—'}</span></div>
+      <div class="review-admin-item"><span class="review-admin-label">Industry</span><span class="review-admin-val">${adminData.industry || '—'}</span></div>
+      <div class="review-admin-item"><span class="review-admin-label">Role</span><span class="review-admin-val">${adminData.role || '—'}</span></div>
+      <div class="review-admin-item"><span class="review-admin-label">Seniority</span><span class="review-admin-val">${adminData.seniority || '—'}</span></div>
+    </div>
+  </div>`;
+
+  // Question sections
+  let globalQ = 0;
+  SECTIONS.forEach((sec, sIdx) => {
+    const sectionNavIndex = sIdx + 2; // index in SECTION_IDS
+    html += `<div class="review-section-block">
+      <div class="review-sec-title">${sec.title}&nbsp;&nbsp;<span style="font-weight:normal;color:var(--light);font-size:10px;"><a href="#" onclick="goToSection(${sectionNavIndex});return false;" style="color:var(--maroon);text-decoration:underline;">Edit this section</a></span></div>`;
+
+    sec.questions.forEach((q) => {
+      const ans = answers[globalQ];
+      const scoreDisp = ans !== null ? ans : '–';
+      const labelDisp = ans !== null ? SL[ans - 1] : 'Not answered';
+      const pillBg    = ans !== null ? '' : 'background:var(--booth-gray);';
+      const qShort    = q.text.length > 82 ? q.text.slice(0, 80) + '…' : q.text;
+      html += `
+        <div class="review-q-row">
+          <div class="review-q-num">${globalQ + 1}</div>
+          <div class="review-q-text">${qShort}</div>
+          <div class="review-q-answer">
+            <span class="review-score-pill" style="${pillBg}">${scoreDisp}</span>
+            <span class="review-score-label">${labelDisp}</span>
+          </div>
+        </div>`;
+      globalQ++;
+    });
+    html += `</div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+/* ============================================================
+   SCORING ENGINE
+============================================================ */
+function calculateScores() {
+  const a   = answers;
+  const sum = arr => arr.reduce((x,y) => x+y, 0);
+  const avg = arr => sum(arr) / arr.length;
+  const mindsetArr    = a.slice(0,5);
+  const discoveryArr  = a.slice(5,10);
+  const deRiskingArr  = a.slice(10,15);
+  const orgArr        = a.slice(15,20);
+  const leadershipArr = a.slice(20,24);
+  const mindsetRaw    = sum(mindsetArr);
+  const discoveryRaw  = sum(discoveryArr);
+  const deRiskingRaw  = sum(deRiskingArr);
+  const orgRaw        = sum(orgArr);
+  const leadershipRaw = sum(leadershipArr);
+  const capabilityTotal = mindsetRaw + discoveryRaw + deRiskingRaw + orgRaw;
+  const totalScore      = capabilityTotal + leadershipRaw;
+  return {
+    mindsetRaw, discoveryRaw, deRiskingRaw, orgRaw, leadershipRaw,
+    capabilityTotal, totalScore,
+    mindsetAvg:    avg(mindsetArr),
+    discoveryAvg:  avg(discoveryArr),
+    deRiskingAvg:  avg(deRiskingArr),
+    orgAvg:        avg(orgArr),
+    leadershipAvg: avg(leadershipArr)
+  };
+}
+
+/* ============================================================
+   ARCHETYPE & PERSONALITY ALGORITHM
+   Primary dimension (highest avg) -> Archetype.
+   Secondary dimension (2nd highest, within 0.5) -> Personality.
+   Tie-breaking: Leadership > Org > Experimentation > Discovery > Mindset.
+============================================================ */
+function determinePrimarySecondary(sc) {
+  const dims = [
+    { key: 'mindset',    avg: sc.mindsetAvg,    rank: 1 },
+    { key: 'discovery',  avg: sc.discoveryAvg,  rank: 2 },
+    { key: 'derisking',  avg: sc.deRiskingAvg,  rank: 3 },
+    { key: 'org',        avg: sc.orgAvg,         rank: 4 },
+    { key: 'leadership', avg: sc.leadershipAvg,  rank: 5 }
+  ];
+  dims.sort((a, b) => {
+    if (Math.abs(b.avg - a.avg) > 0.001) return b.avg - a.avg;
+    return b.rank - a.rank;
+  });
+  const primary   = dims[0].key;
+  const secondary = dims[1].key;
+  const hasSecondary = (dims[0].avg - dims[1].avg) <= 0.5;
+  return { primary, secondary: hasSecondary ? secondary : null };
+}
+
+function determineArchetype(primary) {
+  return { mindset:'Explorer', discovery:'Opportunity Mapper', derisking:'Experimenter',
+           org:'Mobilizer', leadership:'Innovation Leader' }[primary] || 'Explorer';
+}
+
+function determinePersonality(primary, secondary) {
+  if (!secondary) return null;
+  const MAP = {
+    mindset:    { discovery:'Pattern Hunter',              derisking:'Curious Prototyper',          org:'Insight Connector',               leadership:'Vision Catalyst'              },
+    discovery:  { mindset:'Market Anthropologist',         derisking:'Opportunity Tester',           org:'Strategic Opportunity Builder',    leadership:'Opportunity Evangelist'       },
+    derisking:  { mindset:'Creative Tinkerer',             discovery:'Hypothesis Explorer',          org:'Iteration Driver',                leadership:'Innovation Pilot Leader'      },
+    org:        { mindset:'Idea Connector',                discovery:'Opportunity Broker',           derisking:'Execution Accelerator',     leadership:'Coalition Builder'            },
+    leadership: { mindset:'Visionary Leader',              discovery:'Strategic Opportunity Leader', derisking:'Venture Builder',           org:'Innovation Orchestrator'             }
+  };
+  return MAP[primary]?.[secondary] || null;
+}
+
+function determineLeadershipLevel(raw) {
+  if (raw >= 17) return 'Innovation Leader';
+  if (raw >= 13) return 'Innovation Mobilizer';
+  if (raw >= 9)  return 'Innovation Contributor';
+  return 'Innovation Individualist';
+}
+
+/* ============================================================
+   NARRATIVE ENGINE — 20 personalities x 7 sections each.
+   Source: Innovation Personality Master File +
+           Innovation Personalities in the Innovation Life Cycle.
+   Sections: workStyle, draining, awareness, growth,
+             lifecycle, teamContribution, teamSupport.
+============================================================ */
+function buildNarrative(personality, archetype) {
+  const N = {
+    'Pattern Hunter': {
+      workStyle:`You are most energized at the front edge of innovation — scanning markets, technologies, and behaviors for signals others miss. Your strongest combination of Mindset and Discovery means you are drawn to the Insight and Opportunity stages, where curiosity meets structured sense-making. You are often the person who notices a pattern weeks or months before it becomes obvious. Teams rely on you to frame what is worth paying attention to, and your pattern recognition gives organizations a genuine early-warning advantage.`,
+      draining:`Once innovation shifts into Experimentation and execution, you may feel constrained by operational details and incremental progress. Environments that reward delivery over discovery, or that penalize exploratory thinking, can significantly reduce your energy. The Build and Scale stages — where focus moves from insight to coordination and process — are likely where you feel least at home.`,
+      awareness:`Your insight generation is a genuine organizational gift. Be aware that not everyone processes ambiguity at your pace. Colleagues who are more execution-oriented may need you to translate patterns into concrete implications before they can act. Your value is highest when you bridge insight and opportunity, not just generate signals and move on.`,
+      growth:`Practice translating your pattern recognition into structured opportunity statements others can evaluate and act on. Seek out Experimenter or Mobilizer partners who can take your insights into testing and execution. Ask yourself regularly: "What would someone need to believe for this pattern to become a priority?" — that question is the bridge between your insight and the organization's next move.`,
+      lifecycle:`Your natural home is the Insight stage, where you spot signals others miss and help teams ask better questions before they commit to answers. You are also valuable at the early Opportunity stage, where your pattern recognition shapes how the team frames what is worth pursuing. Your contribution typically diminishes as innovation moves into Experiment, Build, and Scale — those stages require a different kind of energy than the one that drives you.`,
+      teamContribution:`On a team, you are the early-warning system. You surface trends, frame emerging questions, and challenge the assumptions that everyone else has stopped examining. You help teams see around corners — and that perspective is most powerful when it shapes the direction before significant resources are committed. You also make teams more curious by modeling the questioning behavior that good innovation requires.`,
+      teamSupport:`You do your best work when partnered with someone who can take your insights and structure them into testable propositions. Hypothesis Explorers and Opportunity Testers give your pattern recognition an empirical foundation. Mobilizers and Execution Accelerators can carry your discoveries into organizational action. Without these partners, your insights risk staying at the level of observation without ever becoming organizational priority.`
+    },
+    'Curious Prototyper': {
+      workStyle:`You explore ideas best by building them. Your combination of Mindset and Experimentation means you are energized both by generating novel concepts and by turning them into something tangible. You thrive during Insight and Experiment stages, where curiosity drives tinkering and testing. You are often the person who shows up with a rough prototype before anyone else has framed the question clearly — and that bias for doing over debating is a genuine accelerator.`,
+      draining:`When innovation moves into Build and Scale stages — where structure and operational discipline dominate — you may grow restless. Environments that require sustained focus on a single idea without space for exploration, or cultures where early-stage failure is stigmatized, feel constraining to someone wired for continuous experimentation.`,
+      awareness:`Your bias toward hands-on exploration is a real innovation accelerator. However, pursuing too many ideas simultaneously can scatter team focus and erode confidence in your follow-through. Colleagues who need to see sustained commitment may misread your exploratory style as lack of conviction. The discipline to finish one prototype before starting the next is a growth edge worth developing.`,
+      growth:`Practice selecting the single most important assumption to test before building. Partner with Hypothesis Explorers or Iteration Drivers who can channel your prototyping energy into structured learning loops. Build the habit of asking "What am I trying to learn from this?" — and answering it before you start building.`,
+      lifecycle:`You contribute most powerfully at the Insight and Experiment stages, where your instinct to build quickly accelerates team learning. You help teams move from idea to artifact before analysis paralysis sets in. At the Build stage, you remain useful if the work retains an experimental character, but you may disengage when the focus shifts to process and operational reliability. Scale-stage work is typically a poor fit for your energy.`,
+      teamContribution:`On a team, you are the person who makes abstract ideas tangible. When the group is still debating whether an idea is worth pursuing, you build a version of it — giving everyone something concrete to react to. That hands-on contribution shortens cycles, focuses discussion, and reveals what the team actually believes about an idea rather than what it says it believes. You lower the cost of early learning for everyone around you.`,
+      teamSupport:`You benefit most from partners who can help you point your prototyping energy at the right target. Hypothesis Explorers help you ask better questions before you start building. Strategic Opportunity Builders ensure your experiments connect to real organizational priorities. Without these partnerships, you risk building quickly in the wrong direction — creating learning that is technically interesting but organizationally irrelevant.`
+    },
+    'Insight Connector': {
+      workStyle:`You create value by connecting ideas and people across organizational silos. Your combination of Mindset and Organizational Navigation means you see both the conceptual opportunity and the human network needed to move it forward. You are energized at the Insight and Opportunity stages, and your strength becomes particularly visible during Build, where you connect the right people to move initiatives forward.`,
+      draining:`Environments where cross-functional collaboration is structurally blocked may frustrate you. Highly siloed organizations that resist connection, or pure brainstorming without any tie to organizational reality, feel unproductive — you prefer ideas that can actually find a home somewhere in the system.`,
+      awareness:`Be mindful that you may sometimes overvalue ideas before they have been sufficiently validated. Strong connectors can inadvertently build momentum behind concepts that haven't been stress-tested. Make sure insight and validation happen before you mobilize the network — otherwise you risk spending social capital on ideas that don't yet deserve it.`,
+      growth:`Invest in strengthening your Experimentation skills. Learning to design simple tests before connecting people to ideas will significantly increase the quality of what you bring to your network. Ask yourself: "Is this idea ready to share, or does it need one round of testing first?"`,
+      lifecycle:`You contribute across multiple stages of the innovation life cycle, but your impact peaks at Insight and Build. At Insight, you notice connections across domains and departments that others miss. At Build, you activate the cross-functional relationships that allow an initiative to develop beyond a single team's effort. You are one of the few personality types who can add value at both the generative beginning and the organizational middle of innovation.`,
+      teamContribution:`On a team, you are the person who says "have you talked to the people in X?" — and who already knows how to make that introduction. You prevent innovation from staying siloed by actively building the bridges between people, ideas, and capabilities. Teams with strong Insight Connectors move faster in the Build stage because the relationships needed for cross-functional execution already exist before the work demands them.`,
+      teamSupport:`You work best when partnered with someone who can validate ideas before you share them widely. Experimenters — especially Hypothesis Explorers and Opportunity Testers — give your connecting instinct an empirical foundation. Without validation partners, you risk investing your social capital in ideas that don't survive scrutiny, which over time can erode the network's trust in your judgment.`
+    },
+    'Vision Catalyst': {
+      workStyle:`You inspire others with bold ideas and future possibilities. Your combination of Mindset and Leadership means you are energized by the Insight and Opportunity stages, where your ability to frame compelling narratives energizes teams and sets strategic direction. Others look to you to signal whether an emerging idea is worth committing to — and your conviction about what the future holds tends to be contagious.`,
+      draining:`The slower rhythm of Experimentation and incremental operational development may frustrate you. Environments where ideas must survive extensive validation cycles before gaining momentum, or cultures that demand certainty before committing, feel misaligned with your instincts.`,
+      awareness:`Your visionary energy can frustrate teams if ideas consistently lack structure or a clear path to testing. People who are execution-oriented need you to connect inspiration to implementation. The most effective Vision Catalysts learn to hand off to Experimenters and Mobilizers at the right moment, rather than staying in the generative mode indefinitely.`,
+      growth:`Develop the habit of pairing bold ideas with at least one concrete next step. Build relationships with Experimenters who can translate your vision into testable propositions. Practice asking "What would need to be true for this vision to survive contact with reality?" — and answering it before you share the vision broadly.`,
+      lifecycle:`Your natural contribution is at the Insight and Opportunity stages, where you set the strategic horizon that guides exploration and frame narratives that help teams commit to bold directions. You are less central at Experiment and Build, where the work requires a different kind of focus and discipline. Your highest leverage moment is early — before the team has decided what it is pursuing — when your vision can shape the entire trajectory of an initiative.`,
+      teamContribution:`On a team, you create the organizational belief that change is worth pursuing. You give people permission to think bigger than they would on their own, and you frame the future in ways that make innovation feel necessary rather than optional. Teams with strong Vision Catalysts pursue bolder ideas and sustain commitment longer because someone has made the direction feel compelling enough to follow.`,
+      teamSupport:`You need strong operational partners to translate your vision into sustained progress. Experimenters who can design tests that build evidence for your direction, Mobilizers who can manage the transition from inspiration to implementation, and someone who can handle the operational detail you find draining. Without these partners, even the most compelling vision tends to remain at the level of aspiration rather than becoming organizational reality.`
+    },
+    'Market Anthropologist': {
+      workStyle:`You are most effective when immersed in understanding how people actually behave. Your combination of Discovery and Mindset brings both deep observational skill and genuine curiosity to user and customer research. You thrive at Insight and Opportunity stages, where your ability to surface and articulate unmet needs gives teams a credible foundation. You tend to be the person who asks "but what does the customer actually experience?" — and who is right about why that question matters.`,
+      draining:`When innovation shifts toward solution development, prototyping, and scaling, you may feel less energized. Environments that move quickly from insight to execution without sufficient user understanding feel uncomfortable or premature. The Build and Scale stages — where focus shifts from understanding people to operational execution — are typically where your energy is lowest.`,
+      awareness:`Deep user insight can sometimes create hesitation about moving to solutions — the data is never complete, and the temptation to keep researching is real. Practice setting a clear threshold: "We have enough to begin testing." Partner with Opportunity Testers or Experimenters who can take your insights into validation before momentum is lost.`,
+      growth:`Practice translating observations into specific opportunity hypotheses others can test. Develop comfort with the transition from understanding to action. The most effective Market Anthropologists don't just describe what users need — they frame it in a way that makes the next step obvious to the people who have to take it.`,
+      lifecycle:`You are most valuable at the Insight and early Opportunity stages, where your immersive understanding of user behavior gives innovation its empirical foundation. Your contribution is front-loaded: when the team is deciding what problem is worth solving, your insights are essential. As innovation progresses to Experiment, Build, and Scale, your direct role diminishes — though the quality of discovery you provided at the beginning shapes everything that follows.`,
+      teamContribution:`On a team, you are the voice of the actual user. You prevent teams from building solutions to problems that exist in their heads rather than in the market. Your observational rigor and empathetic listening give the team a credible foundation for every decision that follows. Teams with strong Market Anthropologists build things that people actually want — because someone ensured that real user behavior, not assumption, shaped the direction.`,
+      teamSupport:`You work best when partnered with someone who can help you make the transition from insight to action. Opportunity Testers take your observations into rapid validation. Strategic Opportunity Builders translate your findings into actionable opportunity framing. Without these partners, your insights may remain at the level of rich description without ever generating the organizational urgency needed to act.`
+    },
+    'Opportunity Tester': {
+      workStyle:`You are energized by the question: is this opportunity real? Your combination of Discovery and Experimentation means you move quickly from identifying a potential need to designing tests that validate whether it truly exists. You thrive at Opportunity and Experiment stages, where your sharp hypotheses and fast validation cycles keep innovation grounded in reality. You save organizations from investing in ideas that sound compelling but don't survive contact with the market.`,
+      draining:`Pure strategic thinking without empirical grounding, or environments that make extensive organizational decisions before any testing, feels uncomfortable and intellectually unsatisfying. You prefer evidence to assumption — and organizations that operate primarily on conviction without verification are a poor match for your strengths.`,
+      awareness:`An excessive focus on testing individual opportunities can cause you to undervalue larger strategic patterns. Partner with Market Anthropologists or Vision Catalysts who can ensure your tests are connected to meaningful strategic questions — not just efficiently answered ones.`,
+      growth:`Practice zooming out periodically from individual experiments to evaluate whether the portfolio of opportunities you are testing adds up to something strategically significant. Build the habit of asking "Are we testing the right things, or just testing efficiently?" — that question connects your rigor to organizational direction.`,
+      lifecycle:`You contribute most powerfully at the Opportunity and Experiment stages, where your ability to design and run rapid validation cycles determines whether innovation investments are sound. You are particularly valuable in the transition between these stages — the moment when a promising idea must prove itself before significant resources are committed. Once decisions have been made and execution begins, your direct contribution to the Scale stage becomes less central.`,
+      teamContribution:`On a team, you are the empirical anchor. When the group is excited about an idea, you design the test that determines whether the excitement is justified. You protect the team from the collective optimism that causes organizations to invest in ideas that don't reflect real market dynamics. Your willingness to ask "how do we know this is true?" — and then actually find out — is a form of organizational service that saves significant resources over time.`,
+      teamSupport:`You benefit from partners who connect your testing rigor to larger strategic questions. Vision Catalysts and Strategic Opportunity Builders ensure your tests are pointed at problems worth solving. Mobilizers help translate what your tests reveal into organizational decisions. Without these partners, you risk testing efficiently but not always testing what matters most to the organization's long-term direction.`
+    },
+    'Strategic Opportunity Builder': {
+      workStyle:`You translate discovery into initiatives organizations can actually pursue. Your combination of Discovery and Organizational Navigation means you are effective at both identifying what opportunities exist and framing them in ways organizational systems can act on. You are essential at Opportunity and Experimentation stages, and your strength continues into Build, where you ensure opportunities stay aligned with organizational strategy.`,
+      draining:`Open-ended exploration without a path to organizational action, or environments where strategic framing is undervalued and ideas float without connecting to resources or accountability, may feel unproductive. You are energized by clarity and actionability — not ambiguity for its own sake.`,
+      awareness:`Over-structuring ideas too early can constrain creative development and discourage Explorers who need room to breathe. Leave space for Explorers and Experimenters to push boundaries before you apply the strategic frame — the frame is most valuable after the idea has been stress-tested, not before.`,
+      growth:`Build discovery habits that expose you to signals outside your current organizational frame. Spend more time with users before framing opportunities, and partner with Market Anthropologists to ground your strategic thinking in real human behavior rather than institutional assumptions.`,
+      lifecycle:`You are most valuable at the Opportunity stage, and your contribution extends meaningfully through Experiment and into Build. You serve as the bridge between discovery and institutional action — the person who takes what Explorers and Opportunity Mappers have found and translates it into something the organization can actually pursue. Without someone playing your role, good discoveries frequently die in the translation gap between insight and strategy.`,
+      teamContribution:`On a team, you give promising ideas an organizational home. You frame discoveries in ways that make them legible to decision-makers, connect opportunities to resource conversations, and ensure that innovation remains aligned with what the organization is actually trying to accomplish. Teams with strong Strategic Opportunity Builders move from discovery to investment faster — because someone is managing the translation that most teams leave to chance.`,
+      teamSupport:`You need Explorers and Market Anthropologists who can supply the raw discovery that your framing builds upon. Without strong upstream discovery partners, you risk building strategic cases for opportunities that are internally logical but not grounded in real market signals. You also benefit from Mobilizers downstream who can drive adoption of the opportunities you structure, so your framing becomes organizational momentum rather than an unused recommendation.`
+    },
+    'Opportunity Evangelist': {
+      workStyle:`You champion promising opportunities across the organization. Your combination of Discovery and Leadership means you are energized both by identifying what matters and by rallying people around it. You are particularly valuable at the Opportunity stage and throughout Build, where your ability to build enthusiasm and secure resources keeps innovation moving through organizational resistance.`,
+      draining:`Environments where ideas are systematically suppressed, where leadership is disengaged from innovation, or where you lack the standing to champion ideas effectively may leave you feeling blocked and underutilized.`,
+      awareness:`Overselling untested ideas can damage your credibility over time. Make sure the opportunities you champion have been sufficiently validated before you build organizational momentum behind them. The most effective Opportunity Evangelists are selective — they champion fewer things, more credibly, and their endorsement carries weight because it is not given easily.`,
+      growth:`Develop stronger validation habits before you go public with an idea. Partner with Opportunity Testers who can give your advocacy an empirical foundation. Ask yourself: "Would I be comfortable if this idea failed publicly? If not, what needs to be tested first?"`,
+      lifecycle:`Your contribution spans the Opportunity stage through the Build stage, with your peak impact in the gap between these two — the organizational moment when a validated idea needs a champion to prevent it from dying before it receives real investment. At Scale, your energy remains useful for sustaining commitment and managing organizational narratives about the initiative's progress and importance.`,
+      teamContribution:`On a team, you are the person who keeps promising ideas alive in the organization. You build the internal belief that makes sustained investment possible, navigate the skepticism that every new idea encounters, and create the momentum that carries innovation past the point where most initiatives stall. Teams with strong Opportunity Evangelists get further on fewer resources because someone is actively building the organizational case for the work.`,
+      teamSupport:`Your advocacy is most effective when it rests on an empirical foundation. Opportunity Testers and Market Anthropologists give your championship something credible to stand on. Execution Accelerators and Mobilizers need to be ready to deliver when your advocacy opens doors — without operational partners who can turn momentum into results, even the best advocacy creates expectations the team cannot meet.`
+    },
+    'Creative Tinkerer': {
+      workStyle:`You are happiest when building and testing new concepts. Your combination of Experimentation and Mindset means you are drawn to generating novel ideas and immediately translating them into tangible experiments. You thrive at Insight and Experiment stages, where you can tinker, explore, and learn through doing. You often begin prototyping before others have finished framing the problem — and that hands-on speed is a genuine accelerator.`,
+      draining:`When projects enter Build and Scale stages — where structured processes and operational discipline dominate — you may lose energy and interest. Environments that penalize unconventional approaches or require extensive justification before experimentation begins feel constraining.`,
+      awareness:`Prioritizing novelty over market value can lead to technically interesting experiments that don't address real organizational or user needs. Build the habit of connecting your tinkering to a clear learning objective — curiosity is most powerful when it is pointed at a real question.`,
+      growth:`Practice articulating what you are trying to learn before you start building. Partner with Hypothesis Explorers who can structure your experiments more rigorously, and with Mobilizers who can connect your prototypes to organizational priorities.`,
+      lifecycle:`Your contribution is concentrated at the Insight and Experiment stages, where your instinct to build quickly creates tangible learning that would take other personality types much longer to generate. You are one of the earliest contributors to any innovation cycle — helping teams understand what is possible before they have fully decided what to pursue. Your role typically diminishes at Build and Scale, where your energy for novelty may not be well-matched to the discipline those stages require.`,
+      teamContribution:`On a team, you produce artifacts — prototypes, mockups, rough builds — that give everyone something concrete to react to. This is more valuable than it sounds: teams that can see and touch an early version of an idea make better decisions than teams that can only discuss it. You lower the cost of early-stage exploration for the entire team, and your willingness to build something imperfect gives others permission to be honest about whether an idea is actually working.`,
+      teamSupport:`You work best with partners who can help you connect your experimentation to strategic questions that matter. Hypothesis Explorers help you build tests that produce actionable learning. Strategic Opportunity Builders and Mobilizers help ensure your prototypes connect to real organizational priorities. Without these partnerships, your tinkering can produce interesting artifacts that never find an organizational home.`
+    },
+    'Hypothesis Explorer': {
+      workStyle:`You approach innovation like a scientist. Your combination of Experimentation and Discovery means you are energized both by designing tests and by connecting them to real opportunity questions. You thrive at the Experiment stage, where you create structured learning loops that reveal what works and what does not. Your discipline ensures teams don't just run experiments — they learn from them in ways that actually change what they do next.`,
+      draining:`Environments that move from idea directly to implementation without a testing phase, or that treat experiments as optional rather than essential, can feel intellectually frustrating. You believe uncertainty should be reduced before commitments are made — and organizations that make large bets without empirical grounding are a difficult context for your strengths.`,
+      awareness:`Remaining in testing mode too long — continuing to generate hypotheses when the organization needs a decision — can create friction with colleagues who are ready to move forward. Know when to declare the experiment complete. The goal of testing is a better decision, not a more complete dataset.`,
+      growth:`Practice connecting your experimental findings to clear organizational implications. Partner with Strategic Opportunity Builders or Mobilizers who can translate your learning into decisions and action. Ask yourself after each experiment: "What would we do differently based on this result?" — and make sure that answer reaches the people who need to act on it.`,
+      lifecycle:`You are most valuable at the Experiment stage, where your ability to design and run disciplined learning cycles determines the quality of decisions made before significant resources are committed. You contribute earlier at the Opportunity stage by helping teams identify which assumptions are most critical to test. Your direct contribution at Build and Scale is typically smaller, though the quality of your upstream testing significantly shapes how smoothly those stages proceed.`,
+      teamContribution:`On a team, you are the person who ensures learning actually happens. When teams run experiments without rigor, they often confirm what they already believed. You introduce the discipline that makes the difference: clear hypotheses, defined success criteria, and honest interpretation of results. Teams with strong Hypothesis Explorers make better decisions because they have better information — and because someone ensured the information was actually generated, not just assumed.`,
+      teamSupport:`You benefit from partners who supply bold hypotheses worth testing, and from Mobilizers who can act decisively on what your tests reveal. Vision Catalysts and Market Anthropologists give you the upstream discovery that determines what is worth investigating. Execution Accelerators and Coalition Builders help translate your findings into organizational action before the learning moment passes.`
+    },
+    'Iteration Driver': {
+      workStyle:`You focus on refining ideas through repeated testing and turning experimental progress into organizational momentum. Your combination of Experimentation and Organizational Navigation means you are effective at running iteration cycles and at coordinating the people needed to move an initiative forward. You play a key role at Build, where early prototypes must evolve into reliable products or services and where keeping a team aligned across multiple cycles of change is genuinely difficult.`,
+      draining:`Environments where iteration is discouraged — where the expectation is to get things right the first time — or where organizational politics slow progress more than the work itself, can significantly reduce your effectiveness. You are wired for continuous improvement, and cultures that resist it are a poor match.`,
+      awareness:`Rapid change cycles can frustrate colleagues who need more stability to do their best work. Build in moments to align the team on what has changed and why before moving to the next iteration — the communication is as important as the cycle itself.`,
+      growth:`Develop stronger skills in the early discovery stages. Understanding user needs more deeply before iteration begins will improve the quality of what you are iterating toward. Partner with Market Anthropologists or Opportunity Testers who can sharpen the target before you accelerate the cycle.`,
+      lifecycle:`Your natural home is the Experiment and Build stages, where repeated refinement turns early prototypes into reliable solutions and where coordinating people across multiple change cycles requires exactly your kind of energy. You are one of the key contributors to the "messy middle" of innovation — the stage where most projects stall because the initial excitement has faded but the end is not yet in sight. Your ability to sustain team focus and momentum through this stage is genuinely rare.`,
+      teamContribution:`On a team, you are the person who keeps things moving through the stages where progress feels slowest. You manage the iteration cycles, coordinate the people involved, and communicate what is changing and why in ways that maintain team coherence. You make the Build stage survivable for teams that would otherwise lose momentum, direction, or both — and you turn experimental learning into operational progress that compounds over time.`,
+      teamSupport:`You benefit from strong upstream discovery and from Leadership support that maintains organizational patience for iterative progress. Market Anthropologists and Opportunity Testers who have done thorough discovery before iteration begins give you a better target to iterate toward. Without clear strategic direction from Innovation Leaders or Vision Catalysts, iteration can produce refined solutions to the wrong problems.`
+    },
+    'Innovation Pilot Leader': {
+      workStyle:`You thrive when organizations launch pilots and early-stage ventures. Your combination of Experimentation and Leadership means you are effective both at running rigorous tests and at leading the teams that make them happen. You are particularly valuable at Experiment and Build stages, where you coordinate people, manage uncertainty, and push pilots from concept into early operational reality.`,
+      draining:`Highly bureaucratic environments that require extensive approvals before experimentation, or organizations with no appetite for pilots or early-stage ventures, may leave you feeling blocked. You need freedom to run real tests with real consequences — and risk-averse cultures that treat all uncertainty as danger are a difficult context.`,
+      awareness:`Moving faster than organizational readiness allows can create resistance and undermine adoption. The most effective Innovation Pilot Leaders invest as much energy in preparing the organization as in running the pilot itself — internal launch management is as important as external execution.`,
+      growth:`Develop stronger organizational navigation skills. Building coalitions of support before a pilot launches — not after — will significantly improve your success rate. Partner with Coalition Builders and Strategic Opportunity Builders who can help you manage the political and strategic dimensions alongside the experimental ones.`,
+      lifecycle:`You are central at the Experiment and Build stages, where your ability to coordinate teams and manage uncertainty makes pilots feel credible enough to scale. You play a bridging role — taking validated concepts from the Experiment stage and leading the teams that turn them into early operational reality in the Build stage. Your leadership during this transition is often the deciding factor in whether a promising pilot becomes an organizational initiative or quietly disappears.`,
+      teamContribution:`On a team, you provide the leadership energy that makes experimental work feel organized and achievable. You coordinate across functions, maintain momentum under uncertainty, and give the team confidence that someone is managing the complexity that early-stage ventures always generate. Teams with strong Innovation Pilot Leaders move from concept to credible pilot faster — because someone is actively managing the team, the timeline, and the organizational environment all at once.`,
+      teamSupport:`You benefit from Coalition Builders who can prepare the organization for pilot adoption and from Strategic Opportunity Builders who can manage the political dimensions of launch. Without strong organizational navigation partners, your pilots risk being technically successful but organizationally stranded — generating good learning that the organization never acts on because the people needed to scale weren't involved early enough.`
+    },
+    'Idea Connector': {
+      workStyle:`You create value by bringing ideas and people together across teams and functions. Your combination of Organizational Navigation and Mindset means you are effective at seeing promising connections and building the networks needed to act on them. You thrive at the Build stage, where your networked perspective allows innovation to move beyond isolated experiments into broader organizational engagement.`,
+      draining:`Environments where silos are rigid and cross-functional collaboration is structurally blocked may frustrate you deeply. Highly individualistic cultures that don't reward coordination, or organizations that actively resist cross-boundary work, reduce your effectiveness and sense of purpose.`,
+      awareness:`Relying too heavily on others for insight generation can leave your connections without a strong enough conceptual foundation. Invest in your own discovery capabilities so that the ideas you connect are grounded in real opportunity — not just organizational enthusiasm.`,
+      growth:`Develop stronger firsthand discovery habits — spend time with users and frontline employees rather than relying entirely on secondhand signals. Partner with Market Anthropologists or Pattern Hunters who can deepen the quality of the insights your network is built around.`,
+      lifecycle:`Your contribution is concentrated at the Build stage, where cross-functional network activation is essential to moving an initiative beyond a single team's effort. You can add value earlier at Insight by facilitating knowledge-sharing across domains, but your highest-leverage moment is when innovation needs to involve multiple functions, disciplines, or organizational units — and when someone needs to build the connections that make that collaboration possible.`,
+      teamContribution:`On a team, you are the person who activates the organizational network that innovation requires. You know who needs to be in the room, who has done relevant work, and who will be critical for execution — and you make those connections happen before the work demands them. Teams with strong Idea Connectors move into Build with better cross-functional relationships already in place, which significantly reduces the coordination cost of the work ahead.`,
+      teamSupport:`You do your best connecting work when the ideas you are connecting around are credible and well-developed. Market Anthropologists and Hypothesis Explorers give your network activation an empirical foundation. Without strong validation partners, you risk building broad organizational engagement around ideas that haven't been tested — which can create problems when the organization discovers the idea wasn't as solid as the energy around it suggested.`
+    },
+    'Opportunity Broker': {
+      workStyle:`You are most effective when aligning teams around promising opportunities. Your combination of Organizational Navigation and Discovery means you understand both what opportunities exist and how to build the support needed to pursue them. You are particularly valuable at Opportunity and Build stages, where alignment across departments is critical to whether an idea gains traction or fades away.`,
+      draining:`Environments where opportunities are constantly shifting without clear prioritization, or where organizational politics make alignment nearly impossible, may leave you feeling frustrated and ineffective. You are energized by clarity of direction — organizational ambiguity without resolution drains you.`,
+      awareness:`A tendency to avoid championing controversial or unconventional innovations is a real risk. Sometimes the most important ideas are the ones that face the most resistance. Build the habit of distinguishing between ideas that are genuinely premature and ideas that simply need a stronger advocate.`,
+      growth:`Develop stronger skills in early discovery — spend more time generating and evaluating opportunities before moving to alignment. Partner with Explorers and Opportunity Mappers who can ensure the opportunities you are brokering are genuinely worth the organizational investment.`,
+      lifecycle:`Your contribution spans the Opportunity and Build stages, with your peak impact in the gap between them — the organizational moment when a promising idea needs someone to build the cross-departmental alignment that will determine whether it gets funded, staffed, and launched. You are the person who ensures innovation doesn't die in the organizational gap between "this is a good idea" and "this is our priority."`,
+      teamContribution:`On a team, you build the internal alignment that turns promising ideas into organizational commitments. You navigate the stakeholder landscape, find the framing that allows different groups to say yes, and help the team understand what is organizationally possible without losing sight of what is strategically important. Teams with strong Opportunity Brokers get to Build faster because the organizational groundwork has been laid before the work demands it.`,
+      teamSupport:`You need Explorers and Opportunity Mappers who ensure the opportunities you are brokering are genuinely worth pursuing, and Execution Accelerators who can deliver on the commitments you have helped secure. Without strong upstream discovery partners, you risk building organizational alignment around opportunities that haven't been validated. Without strong downstream execution partners, the alignment you build creates expectations the team cannot meet.`
+    },
+    'Execution Accelerator': {
+      workStyle:`You drive innovation toward operational reality. Your combination of Organizational Navigation and Experimentation means you are effective at coordinating people and pushing pilots from testing into delivery. You thrive at the Build stage, where progress requires coordination, accountability, and a clear bias toward action. You are often the person who closes the gap between a promising experiment and an operational program — and that gap is where most innovation dies.`,
+      draining:`Environments where no one is accountable for moving things forward, or where innovation exists only in discovery and experimentation without any path to execution, can feel profoundly frustrating. You are wired for progress — and organizational systems that celebrate ideation without ever demanding delivery are a poor match for your strengths.`,
+      awareness:`Emphasizing delivery over continued exploration can lock in solutions prematurely. Build in deliberate moments to ask whether the current path is still the right one, even when momentum is strong. Moving fast in the wrong direction is worse than moving slowly in the right one.`,
+      growth:`Develop stronger early-stage discovery habits. Understanding user needs and opportunity quality before you accelerate execution will significantly improve what you are building toward. Partner with Market Anthropologists and Opportunity Testers to ensure you are running fast in the right direction.`,
+      lifecycle:`Your natural home is the Build stage, where your bias toward action and your coordination skills close the gap between validated experiment and operational program. You can contribute at the Experiment stage by bringing organizational structure to pilot work, and at Scale by ensuring operational adoption is managed as rigorously as the initial development. Your contribution is typically smaller at the Insight and Opportunity stages — though your downstream energy gives early-stage work its organizational urgency.`,
+      teamContribution:`On a team, you are the person who closes things. When the group is ready to move from test to build, or from build to launch, you create the accountability structures and coordination rhythms that make progress happen. You prevent the stall that occurs when everyone agrees on what to do but no one is managing the doing. Teams with strong Execution Accelerators deliver more — not because they have better ideas, but because someone is actively managing the gap between plan and reality.`,
+      teamSupport:`You do your best work when pointed in the right direction. Discovery partners — Market Anthropologists, Pattern Hunters, Opportunity Testers — ensure that what you are accelerating toward is worth reaching. Vision Catalysts and Strategic Opportunity Leaders provide the strategic clarity that keeps execution aligned with organizational intent as the work evolves. Without strong upstream direction, you risk building execution discipline around solutions that aren't quite right.`
+    },
+    'Coalition Builder': {
+      workStyle:`You focus on the human side of innovation. Your combination of Organizational Navigation and Leadership means you are effective at building stakeholder support and using your influence to sustain it through the challenges of Build and Scale. Without people like you, promising innovations often fail not because they were wrong — but because the organization never fully committed to them.`,
+      draining:`Environments where leadership is disengaged, where trust is low, or where stakeholder relationships are constantly being disrupted may significantly reduce your effectiveness. You need relational stability to do your best work — and organizations in constant political turmoil are a difficult context for coalition building.`,
+      awareness:`Spending excessive time aligning stakeholders can delay progress and frustrate teammates who are ready to move. Build the habit of setting clear alignment deadlines — a decision made with 80% consensus is usually better than a decision delayed in pursuit of 100% buy-in.`,
+      growth:`Develop stronger skills in discovery and experimentation. Understanding what users and markets actually need — rather than relying primarily on what stakeholders believe they need — will give your coalitions a stronger empirical foundation.`,
+      lifecycle:`Your contribution is most powerful at the Build and Scale stages, where sustained organizational commitment determines whether innovations survive long enough to deliver value. You can contribute at the Opportunity stage by building early stakeholder awareness, but your highest-leverage work happens when an initiative needs organizational protection, resource commitment, and leadership alignment to continue through the stages where resistance is highest.`,
+      teamContribution:`On a team, you are the person who manages the human system that innovation must navigate. You build the relationships, navigate the politics, and secure the organizational commitments that allow the work to continue when it encounters inevitable resistance. Teams with strong Coalition Builders see their innovations survive longer and scale further — not because the ideas are better, but because someone actively managed the organizational environment around them.`,
+      teamSupport:`Your coalition building is most effective when grounded in credible evidence. Market Anthropologists and Opportunity Testers give your advocacy something empirical to stand on. Execution Accelerators who can deliver on the commitments you have secured protect your credibility and the coalition's continued support. Without strong discovery and execution partners, coalitions built on enthusiasm rather than evidence tend to dissolve when the work encounters its first serious challenge.`
+    },
+    'Visionary Leader': {
+      workStyle:`You define the long-term direction of innovation. Your combination of Leadership and Mindset means you are effective at setting strategic horizons and generating the curiosity and questioning that drives exploration across your organization. You thrive at Insight and Opportunity stages, where your ability to articulate what could be possible gives your team a compelling direction to move toward.`,
+      draining:`The operational details of execution — budget management, process design, day-to-day coordination — may feel draining if they consistently crowd out strategic and exploratory thinking. You are most energized when working at the level of direction and possibility.`,
+      awareness:`Overlooking operational details can create implementation gaps that undermine even well-conceived strategies. Build strong operational partnerships with Mobilizers and Execution Accelerators who can translate your direction into sustained organizational progress — and trust them to manage the details you find draining.`,
+      growth:`Develop stronger habits of connecting your vision to near-term experimental milestones. Innovation teams need both long-range direction and short-range proof points. Practice asking "What could we test in the next 90 days that would build confidence in this direction?" — and making sure that question gets answered before the next strategic conversation begins.`,
+      lifecycle:`You contribute most powerfully at the Insight and Opportunity stages, where your ability to set strategic direction shapes what the entire innovation system pursues. Unlike most personality types, your influence extends across the full life cycle — not through direct involvement at each stage, but through the strategic clarity that determines which opportunities are worth testing, building, and scaling in the first place. The quality of your early direction-setting compounds through every subsequent stage.`,
+      teamContribution:`On a team, you create the organizational permission and ambition that determines how big the innovation can be. You give people a future worth working toward, signal that the organization values bold ideas, and make it safe to pursue things that haven't been done before. Teams with strong Visionary Leaders pursue more ambitious ideas and sustain commitment longer — because someone in a position of authority has made the direction feel both compelling and legitimate.`,
+      teamSupport:`You need strong operational partners who can carry your direction into sustained organizational progress. Mobilizers and Execution Accelerators manage the implementation complexity you find draining. Coalition Builders sustain the organizational commitment your initiatives require. Experimenters translate your vision into the testable propositions that build evidence over time. Without these partnerships, even the most compelling vision tends to remain aspirational rather than becoming real.`
+    },
+    'Strategic Opportunity Leader': {
+      workStyle:`You identify and prioritize the innovation opportunities most worth pursuing. Your combination of Leadership and Discovery means you are effective at evaluating opportunity quality and making the portfolio decisions that shape your organization's innovation agenda. You are particularly valuable at the Opportunity stage, where your decisions determine which ideas receive investment and which do not.`,
+      draining:`Environments where strategy and discovery are undervalued — where everyone moves directly from idea to execution without portfolio-level thinking — may feel chaotic and frustrating. You need a system to work within and improve.`,
+      awareness:`A tendency to focus on strategy more than execution is a real risk. Well-chosen opportunities still need operational champions to become real. Build strong partnerships with Mobilizers and Innovation Pilot Leaders who can carry your priorities into action without requiring your constant involvement.`,
+      growth:`Develop stronger firsthand connection to users and market signals. Strategic Opportunity Leaders who maintain direct discovery relationships make better portfolio decisions than those who rely exclusively on filtered information. Invest time in direct customer engagement, even at senior levels.`,
+      lifecycle:`Your contribution is most concentrated at the Opportunity stage, where your portfolio-level judgment determines the quality of what the organization chooses to pursue. Unlike Explorers who generate insights or Experimenters who test them, your role is fundamentally about selection — ensuring that the organization's limited innovation resources flow toward the opportunities with the highest strategic potential. That selection decision shapes every subsequent stage of the life cycle.`,
+      teamContribution:`On a team, you are the person who ensures innovation is pointed at the right problems. You make the prioritization decisions that determine whether the team's energy is well-spent, and you frame opportunities in ways that align innovation investment with organizational strategy. Teams with strong Strategic Opportunity Leaders pursue fewer ideas, but better ones — and the downstream efficiency of that selection compounds across every stage of the innovation process.`,
+      teamSupport:`Your portfolio decisions are only as good as the discovery that informs them. Market Anthropologists and Pattern Hunters who maintain direct connections to users and market signals give you the raw material for better decisions. You also need strong execution partners — Mobilizers and Innovation Pilot Leaders — who can carry your prioritized opportunities into operational reality without requiring your constant involvement in implementation detail.`
+    },
+    'Venture Builder': {
+      workStyle:`You launch new initiatives and ventures. Your combination of Leadership and Experimentation means you are effective at creating organizational conditions for new ventures and running the experimental cycles needed to validate them. You thrive at Build and Scale stages, where you lead teams that transform validated ideas into new businesses, products, or platforms.`,
+      draining:`Highly bureaucratic environments with excessive approval requirements, risk aversion, or cultures that treat failure as career-limiting may significantly constrain your effectiveness. You need room to move fast and learn from setbacks.`,
+      awareness:`Moving faster than organizational readiness allows can create adoption problems downstream. Build the habit of investing as much in organizational preparation as in venture development itself — the internal launch is as important as the external one.`,
+      growth:`Develop stronger discovery and opportunity evaluation skills before committing to venture development. The best Venture Builders are selective — they choose which ventures to build based on deep insight, not just momentum. Partner with Strategic Opportunity Leaders and Market Anthropologists to improve the quality of your starting point.`,
+      lifecycle:`Your contribution is concentrated at the Build and Scale stages, where your combination of leadership energy and experimental discipline turns validated concepts into organizational realities. You are the person who makes ventures real — who builds the teams, manages the uncertainty, and pushes initiatives past the point where most organizations give up. Your contribution to earlier stages is valuable when you can help frame what makes a venture worth building, but your energy is best deployed after the opportunity has been validated.`,
+      teamContribution:`On a team, you are the person who makes things happen at scale. You take validated concepts and build the organizational structures, teams, and processes that allow them to grow beyond their initial form. You are comfortable with the complexity and uncertainty that scaling requires — and that comfort gives your team confidence during the stages where the path forward is least clear. Teams with strong Venture Builders move from pilot to scale faster because someone is actively managing the organizational architecture of growth.`,
+      teamSupport:`You need strong discovery and opportunity evaluation partners before you apply your launch energy. Strategic Opportunity Leaders and Market Anthropologists ensure the ventures you build are worth building. Coalition Builders manage the organizational readiness and stakeholder alignment that determines whether your ventures survive contact with the broader organization. Without strong discovery partners upstream and coalition partners managing organizational readiness, even well-executed ventures can fail to scale.`
+    },
+    'Innovation Orchestrator': {
+      workStyle:`You manage the innovation system itself. Your combination of Leadership and Organizational Navigation means you are effective at setting direction and connecting the people, processes, and resources needed to make innovation a repeatable organizational capability. Your work ensures that insights, opportunities, experiments, and ventures form a coherent pipeline rather than a series of isolated successes.`,
+      draining:`Organizations where innovation is treated as a series of disconnected projects — without any systemic thinking about pipeline, talent, or learning — may frustrate you deeply. You are wired for systems and coherence, and environments that resist that kind of organizational design are a difficult place to apply your most distinctive capabilities.`,
+      awareness:`A tendency to become overly managerial — innovation systems exist to serve innovators, not constrain them. Build in explicit space for exploration and experimentation that operates outside the system you are building. The most effective Innovation Orchestrators hold the system loosely enough that the people inside it still feel free.`,
+      growth:`Stay closely connected to frontline innovators and users. Orchestrators who lose touch with the human reality of innovation end up building systems that optimize the wrong things. Schedule regular direct exposure to the front lines of the work, and let what you find there challenge your assumptions about the system.`,
+      lifecycle:`You operate across the entire innovation life cycle, which is what distinguishes you from every other personality type. Your contribution is not concentrated at any single stage — it is about the quality of the connections between stages. You ensure that what Explorers discover reaches Experimenters, that what Experimenters learn reaches Mobilizers, and that what Mobilizers build reaches Leaders who can scale it. The system you maintain is what turns individual innovation moments into organizational capability.`,
+      teamContribution:`On a team, you are the person who makes the whole system work. You connect people who need to be connected, sequence activities that need to happen in order, and ensure that learning from one stage informs the next. Teams with strong Innovation Orchestrators make better use of their collective capability — because someone is actively managing the interfaces between different kinds of work rather than letting them fragment into silos.`,
+      teamSupport:`You need to stay closely connected to the frontline reality of innovation to avoid building systems that don't serve the people inside them. Explorers and Experimenters who bring fresh signals and honest feedback challenge your assumptions about how the system should work. You also benefit from strong execution partners — Mobilizers and Venture Builders — who can validate that the system you are building actually accelerates rather than encumbers the work.`
+    }
+  };
+
+  const FALLBACK = {
+    'Explorer':'Pattern Hunter', 'Opportunity Mapper':'Market Anthropologist',
+    'Experimenter':'Hypothesis Explorer', 'Mobilizer':'Execution Accelerator',
+    'Innovation Leader':'Innovation Orchestrator'
+  };
+  return N[personality] || N[FALLBACK[archetype]] || N['Pattern Hunter'];
+}
+
+/* ============================================================
+   SUBMIT
+============================================================ */
+async function submitAssessment() {
+  let allOk = true;
+  for (let i = 0; i < 5; i++) { if (!validateQuestions(i)) allOk = false; }
+  if (!allOk) {
+    for (let i = 0; i < 5; i++) {
+      let startQ = 0;
+      for (let j = 0; j < i; j++) startQ += SECTIONS[j].questions.length;
+      const endQ = startQ + SECTIONS[i].questions.length;
+      for (let q = startQ; q < endQ; q++) { if (answers[q] === null) { goToSection(i+2); return; } }
+    }
+    return;
+  }
+
+  SECTION_IDS.forEach(id => { const el = document.getElementById(id); if (el) el.classList.remove('active'); });
+  document.getElementById('results-section').style.display = 'none';
+  document.getElementById('loading-screen').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+  document.getElementById('pb-fill').style.width = '97%';
+  document.getElementById('pb-pct').textContent = '97%';
+
+  const scores                 = calculateScores();
+  const { primary, secondary } = determinePrimarySecondary(scores);
+  const archetype              = determineArchetype(primary);
+  const personality            = determinePersonality(primary, secondary);
+  const nickname               = personality || archetype;
+  const ldrLevel               = determineLeadershipLevel(scores.leadershipRaw);
+  const narrative              = buildNarrative(nickname, archetype);
+
+  trySendToBackend({ adminData, answers, scores, archetype, nickname, ldrLevel,
+                     primaryDimension: primary, secondaryDimension: secondary || 'none' });
+
+  await new Promise(r => setTimeout(r, 2400));
+  document.getElementById('loading-screen').style.display = 'none';
+  showResults(scores, archetype, nickname, ldrLevel, narrative);
+}
+
+async function trySendToBackend(payload) {
+  try {
+    await fetch(BACKEND_URL, {
+      method: 'POST', mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload)
+    });
+  } catch(e) { console.log('Submission noted locally. Sheet sync may be pending.'); }
+}
+
+/* ============================================================
+   DISPLAY RESULTS
+============================================================ */
+function showResults(sc, archetype, nickname, ldrLevel, nar) {
+  document.getElementById('pb-fill').style.width = '100%';
+  document.getElementById('pb-pct').textContent = '100%';
+  document.getElementById('r-name').textContent = adminData.name ? adminData.name.toUpperCase() : '';
+  document.getElementById('r-archetype').textContent = archetype;
+  document.getElementById('r-nickname-line').innerHTML = `<span style="opacity:0.5">— </span>${nickname}`;
+  document.getElementById('r-total').textContent = sc.totalScore;
+  document.getElementById('r-leadership-badge').innerHTML = `Leadership: <strong style="font-size:14px;color:#FFD4D4;font-family:inherit;">${ldrLevel}</strong>`;
+
+  function setBar(valId, fillId, raw, max) {
+    document.getElementById(valId).textContent = `${raw} / ${max}`;
+    setTimeout(() => { document.getElementById(fillId).style.width = ((raw/max)*100)+'%'; }, 500);
+  }
+  setBar('sv-mindset',   'sb-mindset',   sc.mindsetRaw,    25);
+  setBar('sv-discovery', 'sb-discovery', sc.discoveryRaw,  25);
+  setBar('sv-derisking', 'sb-derisking', sc.deRiskingRaw,  25);
+  setBar('sv-org',       'sb-org',       sc.orgRaw,        25);
+  setBar('sv-leadership','sb-leadership',sc.leadershipRaw, 20);
+
+  document.getElementById('nar-workstyle').textContent  = nar.workStyle;
+  document.getElementById('nar-draining').textContent   = nar.draining;
+  document.getElementById('nar-awareness').textContent  = nar.awareness;
+  document.getElementById('nar-growth').textContent     = nar.growth;
+  document.getElementById('nar-lifecycle').textContent  = nar.lifecycle;
+  document.getElementById('nar-team').textContent       = nar.teamContribution;
+  document.getElementById('nar-support').textContent    = nar.teamSupport;
+
+  document.getElementById('results-section').style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+/* ============================================================
+   PDF + RETAKE
+============================================================ */
+function downloadPDF() { window.print(); }
+
+function retakeAssessment() {
+  answers = new Array(24).fill(null);
+  adminData = {};
+  document.querySelectorAll('.opt-label').forEach(el => el.classList.remove('selected'));
+  document.querySelectorAll('input[type="radio"]').forEach(el => el.checked = false);
+  ['f-name','f-email','f-industry','f-role'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+  const sen = document.getElementById('f-seniority');
+  if (sen) sen.selectedIndex = 0;
+  document.getElementById('results-section').style.display = 'none';
+  goToSection(0);
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+buildQuestionSections();
+updateProgressBar(0);
+
+</script>
+</body>
+</html>
